@@ -1,0 +1,20 @@
+package com.yoga.management;
+
+import jakarta.annotation.PostConstruct;
+import java.util.TimeZone;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class YogaBackendApplication {
+
+    @PostConstruct
+    public void init() {
+        // Cố định múi giờ toàn bộ JVM theo Việt Nam
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+    }
+
+    public static void main(String[] args) {
+        SpringApplication.run(YogaBackendApplication.class, args);
+    }
+}
