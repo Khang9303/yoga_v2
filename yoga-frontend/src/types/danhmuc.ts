@@ -16,3 +16,20 @@ export interface KhoaHocSearchParams {
   page?: number;
   size?: number;
 }
+
+export interface PublicLopHocItem {
+  lopHocId: number;
+  tenLop: string;
+  ngayBatDau: string;
+  thuTrongTuan: string;
+  gioBatDau: string;
+  gioKetThuc: string;
+  tenHlv: string;
+  tenPhong: string;
+  soHocVienToiDa: number;
+  conLai: number;
+}
+
+export interface PublicKhoaHocDetail extends PublicKhoaHoc {
+  lopDangMo: PublicLopHocItem[];
+}

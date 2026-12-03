@@ -1,5 +1,6 @@
 package com.yoga.management.danhmuc.controller;
 
+import com.yoga.management.danhmuc.dto.PublicKhoaHocDetailDto;
 import com.yoga.management.danhmuc.dto.PublicKhoaHocDto;
 import com.yoga.management.danhmuc.service.PublicDanhMucService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -34,5 +36,11 @@ public class PublicDanhMucController {
         int safeSize = Math.min(Math.max(size, 1), 50);
         Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by("khoaHocId").ascending());
         return ResponseEntity.ok(publicDanhMucService.getPublicKhoaHoc(keyword, loai, pageable));
+    }
+
+    @GetMapping("/khoa-hoc/{id}")
+    @Operation(summary = "Lấy chi tiết khóa học kèm danh sách lớp đang mở và số chỗ trống")
+    public ResponseEntity<PublicKhoaHocDetailDto> getKhoaHocDetail(@PathVariable Integer id) {
+        return ResponseEntity.ok(publicDanhMucService.getPublicKhoaHocDetail(id));
     }
 }

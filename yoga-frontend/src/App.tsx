@@ -5,12 +5,17 @@ import PublicLayout from "./layouts/PublicLayout";
 import StaffLayout from "./layouts/StaffLayout";
 import StudentLayout from "./layouts/StudentLayout";
 import TrainerLayout from "./layouts/TrainerLayout";
+import CourseDetailPage from "./pages/public/CourseDetailPage";
 import CoursesPage from "./pages/public/CoursesPage";
 import ForbiddenPage from "./pages/public/ForbiddenPage";
 import LoginPage from "./pages/public/LoginPage";
 import NotFoundPage from "./pages/public/NotFoundPage";
 import RegisterPage from "./pages/public/RegisterPage";
 import ProtectedRoute from "./routes/ProtectedRoute";
+import HlvListPage from "./pages/public/HlvListPage";
+import HlvDetailPage from "./pages/public/HlvDetailPage";
+import PhongTapPage from "./pages/public/PhongTapPage";
+import HomePage from "./pages/public/HomePage";
 
 export default function App() {
   return (
@@ -19,47 +24,12 @@ export default function App() {
         <Routes>
           {/* 1. Khu vực công khai (Khách vãng lai) */}
           <Route element={<PublicLayout />}>
-            <Route
-              path="/"
-              element={
-                <RolePlaceholderPage
-                  title="Trang chủ Phòng tập Serenity Yoga"
-                  stepCode="KH.6"
-                  description="Chào mừng bạn đến với hệ thống quản lý phòng tập Yoga. Vui lòng chọn Khóa học, Huấn luyện viên hoặc Phòng tập trên thanh menu."
-                />
-              }
-            />
+            <Route index element={<HomePage />} />
             <Route path="/khoa-hoc" element={<CoursesPage />} />
-            <Route
-              path="/khoa-hoc/:id"
-              element={
-                <RolePlaceholderPage
-                  title="Chi tiết Khóa học & Các lớp đang mở"
-                  stepCode="KH.3"
-                  description="Trang chi tiết thông tin khóa học, số chỗ còn lại của từng lớp và nút chuyển hướng đăng ký sẽ được triển khai ở bước KH.3."
-                />
-              }
-            />
-            <Route
-              path="/hlv"
-              element={
-                <RolePlaceholderPage
-                  title="Đội ngũ Huấn luyện viên"
-                  stepCode="KH.4"
-                  description="Danh sách hồ sơ chuyên môn của các huấn luyện viên sẽ được triển khai ở bước KH.4."
-                />
-              }
-            />
-            <Route
-              path="/phong-tap"
-              element={
-                <RolePlaceholderPage
-                  title="Hệ thống Phòng tập"
-                  stepCode="KH.5"
-                  description="Thông tin sức chứa và trang thiết bị các phòng tập sẽ được triển khai ở bước KH.5."
-                />
-              }
-            />
+            <Route path="/khoa-hoc/:id" element={<CourseDetailPage />} />
+            <Route path="/hlv" element={<HlvListPage />} />
+            <Route path="/hlv/:id" element={<HlvDetailPage />} />
+            <Route path="/phong-tap" element={<PhongTapPage />} />
             <Route path="/dang-nhap" element={<LoginPage />} />
             <Route path="/dang-ky" element={<RegisterPage />} />
           </Route>
@@ -80,6 +50,16 @@ export default function App() {
                   title="Bảng điều khiển Học viên"
                   stepCode="HV"
                   description="Theo dõi gói tập đang hoạt động, lịch học sắp tới và thông tin sức khỏe."
+                />
+              }
+            />
+            <Route
+              path="dang-ky-khoa-hoc"
+              element={
+                <RolePlaceholderPage
+                  title="Đăng ký Khóa học & Thanh toán"
+                  stepCode="HV.2 – HV.3"
+                  description="Xác nhận đăng ký lớp nhóm hoặc gói tập và chọn phương thức thanh toán ở bước HV.2."
                 />
               }
             />

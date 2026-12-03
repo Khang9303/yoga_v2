@@ -1,6 +1,10 @@
 import axiosClient from "./axiosClient";
 import type { PageResponse } from "../types/api";
-import type { KhoaHocSearchParams, PublicKhoaHoc } from "../types/danhmuc";
+import type {
+  KhoaHocSearchParams,
+  PublicKhoaHoc,
+  PublicKhoaHocDetail,
+} from "../types/danhmuc";
 
 export const publicApi = {
   getKhoaHoc: async (
@@ -11,6 +15,15 @@ export const publicApi = {
       {
         params,
       },
+    );
+    return response.data;
+  },
+
+  getKhoaHocDetail: async (
+    id: number | string,
+  ): Promise<PublicKhoaHocDetail> => {
+    const response = await axiosClient.get<PublicKhoaHocDetail>(
+      `/api/public/khoa-hoc/${id}`,
     );
     return response.data;
   },
