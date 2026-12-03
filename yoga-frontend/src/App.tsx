@@ -5,6 +5,7 @@ import PublicLayout from "./layouts/PublicLayout";
 import StaffLayout from "./layouts/StaffLayout";
 import StudentLayout from "./layouts/StudentLayout";
 import TrainerLayout from "./layouts/TrainerLayout";
+import CoursesPage from "./pages/public/CoursesPage";
 import ForbiddenPage from "./pages/public/ForbiddenPage";
 import LoginPage from "./pages/public/LoginPage";
 import NotFoundPage from "./pages/public/NotFoundPage";
@@ -28,13 +29,14 @@ export default function App() {
                 />
               }
             />
+            <Route path="/khoa-hoc" element={<CoursesPage />} />
             <Route
-              path="/khoa-hoc"
+              path="/khoa-hoc/:id"
               element={
                 <RolePlaceholderPage
-                  title="Danh sách Khóa học"
-                  stepCode="KH.2"
-                  description="Trang tìm kiếm và lọc các gói tập Nhóm / 1-on-1 sẽ được triển khai ở bước KH.2."
+                  title="Chi tiết Khóa học & Các lớp đang mở"
+                  stepCode="KH.3"
+                  description="Trang chi tiết thông tin khóa học, số chỗ còn lại của từng lớp và nút chuyển hướng đăng ký sẽ được triển khai ở bước KH.3."
                 />
               }
             />
