@@ -24,6 +24,15 @@ axiosClient.interceptors.request.use(
 axiosClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError<ApiErrorResponse>) => {
+    const status = error.response?.status;
+    const requestUrl = error.config?.url || "";
+
+    if (status === 401 && !requestUrl.includes("/auth/login")) {
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("authUser");
+      window.dispatchEvent(new Event("auth:unauthorized"));
+    }
+
     return Promise.reject(error);
   },
 );

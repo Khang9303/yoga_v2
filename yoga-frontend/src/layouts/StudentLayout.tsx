@@ -1,0 +1,126 @@
+import { Button, Layout, Menu, Space, Tag, Typography } from "antd";
+import type { MenuProps } from "antd";
+import {
+  CalendarOutlined,
+  CompassOutlined,
+  CreditCardOutlined,
+  GiftOutlined,
+  HomeOutlined,
+  LogoutOutlined,
+  PlusCircleOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext";
+
+const { Header, Sider, Content } = Layout;
+const { Text } = Typography;
+
+export default function StudentLayout() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+
+  const menuItems: MenuProps["items"] = [
+    {
+      key: "/hoc-vien",
+      icon: <HomeOutlined />,
+      label: <Link to="/hoc-vien">Tổng quan</Link>,
+    },
+    {
+      key: "/hoc-vien/lich",
+      icon: <CalendarOutlined />,
+      label: <Link to="/hoc-vien/lich">Thời khóa biểu</Link>,
+    },
+    {
+      key: "/hoc-vien/goi-cua-toi",
+      icon: <GiftOutlined />,
+      label: <Link to="/hoc-vien/goi-cua-toi">Gói tập của tôi</Link>,
+    },
+    {
+      key: "/hoc-vien/dat-lich-1on1",
+      icon: <PlusCircleOutlined />,
+      label: <Link to="/hoc-vien/dat-lich-1on1">Đặt lịch 1-on-1</Link>,
+    },
+    {
+      key: "/hoc-vien/hoa-don",
+      icon: <CreditCardOutlined />,
+      label: <Link to="/hoc-vien/hoa-don">Giao dịch & Hóa đơn</Link>,
+    },
+    {
+      key: "/hoc-vien/ho-so",
+      icon: <UserOutlined />,
+      label: <Link to="/hoc-vien/ho-so">Hồ sơ & Sức khỏe</Link>,
+    },
+    { type: "divider" },
+    {
+      key: "/khoa-hoc",
+      icon: <CompassOutlined />,
+      label: <Link to="/khoa-hoc">Khám phá khóa học</Link>,
+    },
+  ];
+
+  const handleLogout = () => {
+    logout();
+    navigate("/dang-nhap");
+  };
+
+  return (
+    <Layout style={{ minHeight: "100vh" }}>
+      <Sider
+        width={240}
+        breakpoint="lg"
+        collapsedWidth="0"
+        style={{ background: "#FFFFFF", borderRight: "1px solid #E4E1D8" }}
+      >
+        <div
+          style={{
+            height: 64,
+            display: "flex",
+            alignItems: "center",
+            padding: "0 20px",
+            borderBottom: "1px solid #E4E1D8",
+          }}
+        >
+          <Link
+            to="/"
+            style={{ color: "#3F6B5C", fontWeight: 700, fontSize: 17 }}
+          >
+            SERENITY YOGA
+          </Link>
+        </div>
+        <Menu
+          mode="inline"
+          selectedKeys={[location.pathname]}
+          items={menuItems}
+          style={{ borderRight: 0, paddingTop: 8 }}
+        />
+      </Sider>
+
+      <Layout style={{ background: "#F7F5F0" }}>
+        <Header
+          style={{
+            background: "#FFFFFF",
+            borderBottom: "1px solid #E4E1D8",
+            padding: "0 24px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <Space>
+            <Tag color="#3F6B5C">Học viên</Tag>
+            <Text strong>{user?.hoTen}</Text>
+          </Space>
+          <Button icon={<LogoutOutlined />} onClick={handleLogout}>
+            Đăng xuất
+          </Button>
+        </Header>
+
+        <Content style={{ padding: 24 }}>
+          <Outlet />
+        </Content>
+      </Layout>
+    </Layout>
+  );
+}
