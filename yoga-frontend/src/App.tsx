@@ -16,6 +16,10 @@ import HlvListPage from "./pages/public/HlvListPage";
 import HlvDetailPage from "./pages/public/HlvDetailPage";
 import PhongTapPage from "./pages/public/PhongTapPage";
 import HomePage from "./pages/public/HomePage";
+import AdminPhongTapPage from "./pages/admin/AdminPhongTapPage";
+import AdminKhoaHocPage from "./pages/admin/AdminKhoaHocPage";
+import AdminNguoiDungPage from "./pages/admin/AdminNguoiDungPage";
+import AdminLopHocPage from "./pages/admin/AdminLopHocPage";
 
 export default function App() {
   return (
@@ -236,46 +240,10 @@ export default function App() {
                 />
               }
             />
-            <Route
-              path="phong-tap"
-              element={
-                <RolePlaceholderPage
-                  title="Quản lý Phòng tập"
-                  stepCode="AD.1"
-                  description="Thêm, sửa và chuyển trạng thái bảo trì phòng tập."
-                />
-              }
-            />
-            <Route
-              path="khoa-hoc"
-              element={
-                <RolePlaceholderPage
-                  title="Quản lý Khóa học / Gói tập"
-                  stepCode="AD.2"
-                  description="Quản lý gói lớp nhóm và gói 1-on-1."
-                />
-              }
-            />
-            <Route
-              path="nguoi-dung"
-              element={
-                <RolePlaceholderPage
-                  title="Quản lý Người dùng & Nhân sự"
-                  stepCode="AD.3 – AD.4"
-                  description="Tạo tài khoản HLV/Lễ tân, khóa/mở khóa tài khoản và cấu hình giờ làm việc HLV."
-                />
-              }
-            />
-            <Route
-              path="lop-hoc"
-              element={
-                <RolePlaceholderPage
-                  title="Mở lớp nhóm & Tự động sinh lịch"
-                  stepCode="AD.5"
-                  description="Tạo đợt khai giảng lớp nhóm và tự động sinh danh sách buổi học."
-                />
-              }
-            />
+            <Route path="phong-tap" element={<AdminPhongTapPage />} />
+            <Route path="khoa-hoc" element={<AdminKhoaHocPage />} />
+            <Route path="nguoi-dung" element={<AdminNguoiDungPage />} />
+            <Route path="lop-hoc" element={<AdminLopHocPage />} />
             <Route
               path="lich"
               element={

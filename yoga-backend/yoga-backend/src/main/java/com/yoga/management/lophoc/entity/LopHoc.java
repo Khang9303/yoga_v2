@@ -34,15 +34,15 @@ public class LopHoc {
     @Column(name = "LopHocID")
     private Integer lopHocId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "KhoaHocID", nullable = false)
     private KhoaHoc khoaHoc;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "HLVID", nullable = false)
     private HuanLuyenVien huanLuyenVien;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "PhongID", nullable = false)
     private PhongTap phongTap;
 
@@ -64,7 +64,7 @@ public class LopHoc {
     @Column(name = "SoHocVienToiDa", nullable = false)
     private Integer soHocVienToiDa;
 
-    @Column(name = "TrangThai", nullable = false, length = 30)
+    @Column(name = "TrangThai", nullable = false, length = 20)
     @Builder.Default
     private String trangThai = "MO_DANG_KY";
 }

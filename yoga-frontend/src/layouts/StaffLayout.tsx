@@ -1,9 +1,11 @@
+import { useEffect, useState } from "react";
 import {
   Button,
   ConfigProvider,
+  Drawer,
+  Grid,
   Layout,
   Menu,
-  Space,
   Tag,
   Typography,
   theme,
@@ -17,6 +19,7 @@ import {
   HomeOutlined,
   LogoutOutlined,
   MailOutlined,
+  MenuOutlined,
   PlusCircleOutlined,
   ReadOutlined,
   ScheduleOutlined,
@@ -28,13 +31,26 @@ import { getRoleLabel, useAuth } from "../auth/AuthContext";
 
 const { Header, Sider, Content } = Layout;
 const { Text } = Typography;
+const { useBreakpoint } = Grid;
+
+const SIDER_WIDTH = 250;
+const HEADER_HEIGHT = 64;
 
 export default function StaffLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const screens = useBreakpoint();
 
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+
+  const isDesktopSider = Boolean(screens.lg);
   const isAdmin = user?.vaiTro === "ROLE_ADMIN";
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMobileDrawerOpen(false);
+  }, [location.pathname]);
 
   const adminMenuItems: MenuProps["items"] = [
     {
@@ -112,78 +128,164 @@ export default function StaffLayout() {
     navigate("/dang-nhap");
   };
 
+  const renderMenuContent = () => (
+    <>
+      <div
+        style={{
+          height: HEADER_HEIGHT,
+          display: "flex",
+          alignItems: "center",
+          padding: "0 20px",
+          borderBottom: "1px solid rgba(255, 255, 255, 0.12)",
+        }}
+      >
+        <Link
+          to="/"
+          style={{
+            color: "#FFFFFF",
+            fontWeight: 700,
+            fontSize: 17,
+            letterSpacing: 0.4,
+            whiteSpace: "nowrap",
+          }}
+        >
+          SERENITY YOGA
+        </Link>
+      </div>
+
+      <ConfigProvider
+        theme={{
+          algorithm: theme.darkAlgorithm,
+          token: {
+            colorPrimary: "#5B8E7D",
+            colorBgContainer: "#24342F",
+          },
+        }}
+      >
+        <Menu
+          theme="dark"
+          mode="inline"
+          selectedKeys={[location.pathname]}
+          items={isAdmin ? adminMenuItems : receptionMenuItems}
+          onClick={() => setMobileDrawerOpen(false)}
+          style={{ background: "#24342F", borderRight: 0, paddingTop: 8 }}
+        />
+      </ConfigProvider>
+    </>
+  );
+
   return (
     <Layout style={{ minHeight: "100vh" }}>
-      <Sider
-        width={250}
-        breakpoint="lg"
-        collapsedWidth="0"
-        style={{ background: "#24342F" }}
-      >
-        <div
+      {isDesktopSider && (
+        <Sider
+          width={SIDER_WIDTH}
           style={{
-            height: 64,
-            display: "flex",
-            alignItems: "center",
-            padding: "0 20px",
-            borderBottom: "1px solid rgba(255, 255, 255, 0.12)",
+            background: "#24342F",
+            position: "fixed",
+            left: 0,
+            top: 0,
+            bottom: 0,
+            height: "100vh",
+            overflowY: "auto",
+            zIndex: 100,
           }}
         >
-          <Link
-            to="/"
-            style={{
-              color: "#FFFFFF",
-              fontWeight: 700,
-              fontSize: 17,
-              letterSpacing: 0.4,
-            }}
-          >
-            SERENITY YOGA
-          </Link>
-        </div>
+          {renderMenuContent()}
+        </Sider>
+      )}
 
-        <ConfigProvider
-          theme={{
-            algorithm: theme.darkAlgorithm,
-            token: {
-              colorPrimary: "#5B8E7D",
-              colorBgContainer: "#24342F",
-            },
+      {!isDesktopSider && (
+        <Drawer
+          placement="left"
+          width={SIDER_WIDTH}
+          open={mobileDrawerOpen}
+          onClose={() => setMobileDrawerOpen(false)}
+          closable={false}
+          styles={{
+            body: { padding: 0, background: "#24342F" },
           }}
         >
-          <Menu
-            theme="dark"
-            mode="inline"
-            selectedKeys={[location.pathname]}
-            items={isAdmin ? adminMenuItems : receptionMenuItems}
-            style={{ background: "#24342F", borderRight: 0, paddingTop: 8 }}
-          />
-        </ConfigProvider>
-      </Sider>
+          {renderMenuContent()}
+        </Drawer>
+      )}
 
-      <Layout style={{ background: "#F7F5F0" }}>
+      <Layout
+        style={{
+          background: "#F7F5F0",
+          marginLeft: isDesktopSider ? SIDER_WIDTH : 0,
+          minWidth: 0,
+        }}
+      >
         <Header
           style={{
             background: "#FFFFFF",
             borderBottom: "1px solid #E4E1D8",
-            padding: "0 24px",
+            padding: screens.sm ? "0 24px" : "0 12px",
+            height: HEADER_HEIGHT,
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
+            gap: 12,
+            position: "fixed",
+            top: 0,
+            right: 0,
+            left: isDesktopSider ? SIDER_WIDTH : 0,
+            zIndex: 90,
           }}
         >
-          <Space>
-            <Tag color={isAdmin ? "#3F6B5C" : "#3A7CA5"}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              minWidth: 0,
+              flex: 1,
+            }}
+          >
+            {!isDesktopSider && (
+              <Button
+                type="text"
+                icon={<MenuOutlined />}
+                aria-label="Mở menu điều hướng"
+                onClick={() => setMobileDrawerOpen(true)}
+                style={{ flexShrink: 0 }}
+              />
+            )}
+            <Tag
+              color={isAdmin ? "#3F6B5C" : "#3A7CA5"}
+              style={{ margin: 0, flexShrink: 0 }}
+            >
               {user ? getRoleLabel(user.vaiTro) : "Nhân sự"}
             </Tag>
-            <Text strong>{user?.hoTen}</Text>
-          </Space>
-          <Button icon={<LogoutOutlined />} onClick={handleLogout}>
-            Đăng xuất
+            {screens.sm && (
+              <Text
+                strong
+                ellipsis
+                style={{ lineHeight: 1.3, whiteSpace: "nowrap" }}
+              >
+                {user?.hoTen}
+              </Text>
+            )}
+          </div>
+
+          <Button
+            icon={<LogoutOutlined />}
+            onClick={handleLogout}
+            size={screens.sm ? "middle" : "small"}
+            style={{ flexShrink: 0 }}
+          >
+            {screens.sm ? "Đăng xuất" : "Thoát"}
           </Button>
         </Header>
 
-        <Content style={{ padding: 24 }}>
+        <Content
+          style={{
+            padding: screens.md
+              ? `${HEADER_HEIGHT + 24}px 24px 24px`
+              : `${HEADER_HEIGHT + 12}px 12px 12px`,
+            minWidth: 0,
+          }}
+        >
           <Outlet />
         </Content>
       </Layout>

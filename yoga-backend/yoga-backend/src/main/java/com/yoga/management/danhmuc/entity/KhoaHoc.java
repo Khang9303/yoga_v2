@@ -30,20 +30,20 @@ public class KhoaHoc {
     @Column(name = "TenKhoaHoc", nullable = false, length = 150)
     private String tenKhoaHoc;
 
-    @Column(name = "MoTa", columnDefinition = "nvarchar(max)")
+    @Column(name = "MoTa", columnDefinition = "NVARCHAR(MAX)")
     private String moTa;
 
     @Column(name = "GiaTien", nullable = false, precision = 18, scale = 2)
     private BigDecimal giaTien;
 
     @Column(name = "LoaiKhoaHoc", nullable = false, length = 20)
-    private String loaiKhoaHoc;
+    private String loaiKhoaHoc; // NHOM | 1ON1
 
     @Column(name = "TongSoBuoi", nullable = false)
     private Integer tongSoBuoi;
 
     @Column(name = "ThoiHanNgay")
-    private Integer thoiHanNgay;
+    private Integer thoiHanNgay; // NULL = không hạn
 
     @Column(name = "TrangThai", nullable = false)
     @Builder.Default
