@@ -1,6 +1,7 @@
 package com.yoga.management.dangky.repository;
 
 import com.yoga.management.dangky.entity.ThanhToan;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,6 +13,13 @@ public interface ThanhToanRepository extends JpaRepository<ThanhToan, Integer> {
     Optional<ThanhToan> findTopByDangKyHoc_DangKyIdOrderByThanhToanIdDesc(Integer dangKyId);
 
     boolean existsByPhuongThucThanhToanAndMaGiaoDich(String phuongThucThanhToan, String maGiaoDich);
+
+    @Query("""
+            SELECT tt FROM ThanhToan tt
+            WHERE tt.dangKyHoc.dangKyId IN :dangKyIds
+              AND tt.trangThai = 'CHO_XAC_NHAN'
+            """)
+    List<ThanhToan> findPendingByDangKyIds(@Param("dangKyIds") Collection<Integer> dangKyIds);
 
     @Query("""
             SELECT tt FROM ThanhToan tt

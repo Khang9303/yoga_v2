@@ -20,6 +20,7 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function getDefaultRouteByRole(role: VaiTroCode): string {
   switch (role) {
     case "ROLE_ADMIN":
@@ -34,6 +35,7 @@ export function getDefaultRouteByRole(role: VaiTroCode): string {
   }
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function getRoleLabel(role: VaiTroCode): string {
   switch (role) {
     case "ROLE_ADMIN":
@@ -123,6 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth(): AuthContextValue {
   const context = useContext(AuthContext);
   if (!context) {

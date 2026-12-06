@@ -26,6 +26,9 @@ import StudentHoSoPage from "./pages/student/StudentHoSoPage";
 import StudentDangKyKhoaHocPage from "./pages/student/StudentDangKyKhoaHocPage";
 import StudentThanhToanChoPage from "./pages/student/StudentThanhToanChoPage";
 import StudentHoaDonPage from "./pages/student/StudentHoaDonPage";
+import StudentLichPage from "./pages/student/StudentLichPage";
+import StudentGoiCuaToiPage from "./pages/student/StudentGoiCuaToiPage";
+import StudentDatLich1On1Page from "./pages/student/StudentDatLich1On1Page";
 
 export default function App() {
   return (
@@ -71,36 +74,9 @@ export default function App() {
               path="dang-ky/:id/thanh-toan"
               element={<StudentThanhToanChoPage />}
             />
-            <Route
-              path="lich"
-              element={
-                <RolePlaceholderPage
-                  title="Thời khóa biểu của tôi"
-                  stepCode="HV.5"
-                  description="Hiển thị lịch tập dạng Calendar sẽ được triển khai ở bước HV.5."
-                />
-              }
-            />
-            <Route
-              path="goi-cua-toi"
-              element={
-                <RolePlaceholderPage
-                  title="Gói tập của tôi"
-                  stepCode="HV.5"
-                  description="Xem số buổi còn lại, hạn dùng gói và lịch sử điểm danh."
-                />
-              }
-            />
-            <Route
-              path="dat-lich-1on1"
-              element={
-                <RolePlaceholderPage
-                  title="Đặt lịch tập 1-on-1"
-                  stepCode="HV.6"
-                  description="Chọn HLV, ngày và khung giờ rảnh để đặt lịch 1-on-1."
-                />
-              }
-            />
+            <Route path="lich" element={<StudentLichPage />} />
+            <Route path="goi-cua-toi" element={<StudentGoiCuaToiPage />} />
+            <Route path="dat-lich-1on1" element={<StudentDatLich1On1Page />} />
             <Route path="hoa-don" element={<StudentHoaDonPage />} />
             <Route path="ho-so" element={<StudentHoSoPage />} />
           </Route>

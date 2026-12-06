@@ -43,9 +43,18 @@ const StudentThanhToanChoPage: React.FC = () => {
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
+    const timer = window.setInterval(() => {
+      const current = Date.now();
+      setNowMs(current);
+      if (data?.hanGiuCho && data.trangThaiDangKy === "CHO_THANH_TOAN") {
+        const targetMs = new Date(data.hanGiuCho).getTime();
+        if (current >= targetMs) {
+          refetch();
+        }
+      }
+    }, 1000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [data?.hanGiuCho, data?.trangThaiDangKy, refetch]);
 
   const handleCopy = async (text: string) => {
     try {
@@ -184,8 +193,9 @@ const StudentThanhToanChoPage: React.FC = () => {
             </Descriptions>
 
             <Paragraph style={{ marginTop: 16, color: "#5E6E69" }}>
-              Mã QR chuyển khoản và quy trình xác nhận giao dịch/xuất hóa đơn sẽ
-              được hoàn thiện ở bước <strong>HV.3</strong>.
+              Sau khi thanh toán thành công, gói tập và lịch học của bạn sẽ được
+              kích hoạt cùng hóa đơn điện tử tại mục{" "}
+              <strong>Giao dịch & Hóa đơn</strong>.
             </Paragraph>
 
             {data.trangThaiDangKy === "CHO_THANH_TOAN" && (

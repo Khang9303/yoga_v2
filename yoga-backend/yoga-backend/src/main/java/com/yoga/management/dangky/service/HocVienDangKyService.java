@@ -1,14 +1,16 @@
-
 package com.yoga.management.dangky.service;
 
 import com.yoga.management.common.exception.ResourceNotFoundException;
 import com.yoga.management.dangky.dto.DangKyLopRequest;
 import com.yoga.management.dangky.dto.DangKyLopResponse;
 import com.yoga.management.dangky.entity.DangKyHoc;
+import com.yoga.management.dangky.entity.DatLich;
 import com.yoga.management.dangky.entity.ThanhToan;
 import com.yoga.management.dangky.repository.DangKyHocRepository;
+import com.yoga.management.dangky.repository.DatLichRepository;
 import com.yoga.management.dangky.repository.ThanhToanRepository;
 import com.yoga.management.danhmuc.entity.KhoaHoc;
+import com.yoga.management.lophoc.entity.BuoiHoc;
 import com.yoga.management.lophoc.entity.LopHoc;
 import com.yoga.management.lophoc.repository.LopHocRepository;
 import com.yoga.management.nguoidung.entity.NguoiDung;
@@ -34,6 +36,7 @@ public class HocVienDangKyService {
     private static final int HOLD_MINUTES = 15;
 
     private final DangKyHocRepository dangKyHocRepository;
+    private final DatLichRepository datLichRepository;
     private final ThanhToanRepository thanhToanRepository;
     private final LopHocRepository lopHocRepository;
     private final NguoiDungRepository nguoiDungRepository;
@@ -167,6 +170,19 @@ public class HocVienDangKyService {
 
         dk.setTrangThaiDangKy("DA_HUY");
         DangKyHoc saved = dangKyHocRepository.save(dk);
+
+        List<DatLich> linkedBookings = datLichRepository.findActiveByDangKyId(saved.getDangKyId());
+        for (DatLich dl : linkedBookings) {
+            dl.setTrangThai("DA_HUY");
+            BuoiHoc bh = dl.getBuoiHoc();
+            if (bh != null
+                    && "1ON1".equalsIgnoreCase(bh.getLoaiLich())
+                    && !"HOAN_THANH".equals(bh.getTrangThai())
+                    && !"DANG_HOAT_DONG".equals(bh.getTrangThai())) {
+                bh.setTrangThai("HUY");
+            }
+            datLichRepository.save(dl);
+        }
 
         thanhToanRepository.findTopByDangKyHoc_DangKyIdOrderByThanhToanIdDesc(saved.getDangKyId())
                 .ifPresent(tt -> {

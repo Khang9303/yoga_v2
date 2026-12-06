@@ -58,4 +58,13 @@ public interface DangKyHocRepository extends JpaRepository<DangKyHoc, Integer> {
             WHERE d.dangKyId = :dangKyId
             """)
     Optional<DangKyHoc> findDetailById(@Param("dangKyId") Integer dangKyId);
+
+    @Query("""
+            SELECT d FROM DangKyHoc d
+            WHERE d.trangThaiDangKy = 'CHO_THANH_TOAN'
+              AND d.trangThaiThanhToan = 'CHUA_THANH_TOAN'
+              AND d.hanGiuCho IS NOT NULL
+              AND d.hanGiuCho <= :now
+            """)
+    List<DangKyHoc> findExpiredHoldings(@Param("now") LocalDateTime now);
 }
