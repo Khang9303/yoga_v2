@@ -20,6 +20,12 @@ import AdminPhongTapPage from "./pages/admin/AdminPhongTapPage";
 import AdminKhoaHocPage from "./pages/admin/AdminKhoaHocPage";
 import AdminNguoiDungPage from "./pages/admin/AdminNguoiDungPage";
 import AdminLopHocPage from "./pages/admin/AdminLopHocPage";
+import AdminLichPage from "./pages/admin/AdminLichPage";
+import StaffThanhToanPage from "./pages/admin/StaffThanhToanPage";
+import StudentHoSoPage from "./pages/student/StudentHoSoPage";
+import StudentDangKyKhoaHocPage from "./pages/student/StudentDangKyKhoaHocPage";
+import StudentThanhToanChoPage from "./pages/student/StudentThanhToanChoPage";
+import StudentHoaDonPage from "./pages/student/StudentHoaDonPage";
 
 export default function App() {
   return (
@@ -59,13 +65,11 @@ export default function App() {
             />
             <Route
               path="dang-ky-khoa-hoc"
-              element={
-                <RolePlaceholderPage
-                  title="Đăng ký Khóa học & Thanh toán"
-                  stepCode="HV.2 – HV.3"
-                  description="Xác nhận đăng ký lớp nhóm hoặc gói tập và chọn phương thức thanh toán ở bước HV.2."
-                />
-              }
+              element={<StudentDangKyKhoaHocPage />}
+            />
+            <Route
+              path="dang-ky/:id/thanh-toan"
+              element={<StudentThanhToanChoPage />}
             />
             <Route
               path="lich"
@@ -97,26 +101,8 @@ export default function App() {
                 />
               }
             />
-            <Route
-              path="hoa-don"
-              element={
-                <RolePlaceholderPage
-                  title="Giao dịch & Hóa đơn"
-                  stepCode="HV.3"
-                  description="Tra cứu trạng thái thanh toán và hóa đơn điện tử."
-                />
-              }
-            />
-            <Route
-              path="ho-so"
-              element={
-                <RolePlaceholderPage
-                  title="Hồ sơ cá nhân & Tiền sử sức khỏe"
-                  stepCode="HV.1"
-                  description="Cập nhật thông tin cá nhân, tiền sử bệnh lý và quyền chia sẻ cho HLV."
-                />
-              }
-            />
+            <Route path="hoa-don" element={<StudentHoaDonPage />} />
+            <Route path="ho-so" element={<StudentHoSoPage />} />
           </Route>
 
           {/* 3. Khu vực Huấn luyện viên */}
@@ -199,16 +185,7 @@ export default function App() {
                 />
               }
             />
-            <Route
-              path="thanh-toan"
-              element={
-                <RolePlaceholderPage
-                  title="Thu tiền & Xác nhận chuyển khoản"
-                  stepCode="LT.4"
-                  description="Thu tiền mặt hoặc xác nhận giao dịch QR chuyển khoản và xuất hóa đơn."
-                />
-              }
-            />
+            <Route path="thanh-toan" element={<StaffThanhToanPage />} />
             <Route
               path="lich"
               element={
@@ -244,26 +221,8 @@ export default function App() {
             <Route path="khoa-hoc" element={<AdminKhoaHocPage />} />
             <Route path="nguoi-dung" element={<AdminNguoiDungPage />} />
             <Route path="lop-hoc" element={<AdminLopHocPage />} />
-            <Route
-              path="lich"
-              element={
-                <RolePlaceholderPage
-                  title="Lịch toàn phòng tập"
-                  stepCode="AD.6"
-                  description="Theo dõi toàn bộ ca nhóm và 1-on-1 trên FullCalendar."
-                />
-              }
-            />
-            <Route
-              path="thanh-toan"
-              element={
-                <RolePlaceholderPage
-                  title="Xác nhận Thanh toán & Hóa đơn"
-                  stepCode="HV.3"
-                  description="Duyệt giao dịch chuyển khoản QR và quản lý hóa đơn."
-                />
-              }
-            />
+            <Route path="lich" element={<AdminLichPage />} />
+            <Route path="thanh-toan" element={<StaffThanhToanPage />} />
             <Route
               path="email"
               element={

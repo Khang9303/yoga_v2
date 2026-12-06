@@ -4,6 +4,7 @@ import {
   CalendarOutlined,
   CompassOutlined,
   CreditCardOutlined,
+  FormOutlined,
   GiftOutlined,
   HomeOutlined,
   LogoutOutlined,
@@ -21,11 +22,20 @@ export default function StudentLayout() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
 
+  const selectedKey = location.pathname.startsWith("/hoc-vien/dang-ky")
+    ? "/hoc-vien/dang-ky-khoa-hoc"
+    : location.pathname;
+
   const menuItems: MenuProps["items"] = [
     {
       key: "/hoc-vien",
       icon: <HomeOutlined />,
       label: <Link to="/hoc-vien">Tổng quan</Link>,
+    },
+    {
+      key: "/hoc-vien/dang-ky-khoa-hoc",
+      icon: <FormOutlined />,
+      label: <Link to="/hoc-vien/dang-ky-khoa-hoc">Đăng ký lớp nhóm</Link>,
     },
     {
       key: "/hoc-vien/lich",
@@ -71,7 +81,14 @@ export default function StudentLayout() {
         width={240}
         breakpoint="lg"
         collapsedWidth="0"
-        style={{ background: "#FFFFFF", borderRight: "1px solid #E4E1D8" }}
+        style={{
+          background: "#FFFFFF",
+          borderRight: "1px solid #E4E1D8",
+          position: "sticky",
+          top: 0,
+          height: "100vh",
+          overflowY: "auto",
+        }}
       >
         <div
           style={{
@@ -91,13 +108,13 @@ export default function StudentLayout() {
         </div>
         <Menu
           mode="inline"
-          selectedKeys={[location.pathname]}
+          selectedKeys={[selectedKey]}
           items={menuItems}
           style={{ borderRight: 0, paddingTop: 8 }}
         />
       </Sider>
 
-      <Layout style={{ background: "#F7F5F0" }}>
+      <Layout style={{ background: "#F7F5F0", minWidth: 0 }}>
         <Header
           style={{
             background: "#FFFFFF",
@@ -106,6 +123,9 @@ export default function StudentLayout() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
+            position: "sticky",
+            top: 0,
+            zIndex: 10,
           }}
         >
           <Space>
