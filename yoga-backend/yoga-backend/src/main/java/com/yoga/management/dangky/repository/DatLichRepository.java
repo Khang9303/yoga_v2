@@ -41,6 +41,7 @@ public interface DatLichRepository extends JpaRepository<DatLich, Integer> {
             WHERE dl.hocVien.nguoiDungId = :hocVienId
               AND dl.trangThai <> 'DA_HUY'
               AND bh.trangThai <> 'HUY'
+              AND (dk.trangThaiDangKy = 'THANH_CONG' OR dk.trangThaiThanhToan = 'DA_THANH_TOAN')
               AND (:fromDate IS NULL OR bh.ngayHoc >= :fromDate)
               AND (:toDate IS NULL OR bh.ngayHoc <= :toDate)
             ORDER BY bh.ngayHoc ASC, bh.gioBatDau ASC

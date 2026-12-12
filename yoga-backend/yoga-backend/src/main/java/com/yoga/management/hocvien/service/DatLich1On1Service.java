@@ -3,8 +3,10 @@ package com.yoga.management.hocvien.service;
 import com.yoga.management.common.exception.ResourceNotFoundException;
 import com.yoga.management.dangky.entity.DangKyHoc;
 import com.yoga.management.dangky.entity.DatLich;
+import com.yoga.management.dangky.entity.ThanhToan;
 import com.yoga.management.dangky.repository.DangKyHocRepository;
 import com.yoga.management.dangky.repository.DatLichRepository;
+import com.yoga.management.dangky.repository.ThanhToanRepository;
 import com.yoga.management.danhmuc.entity.KhoaHoc;
 import com.yoga.management.danhmuc.entity.PhongTap;
 import com.yoga.management.danhmuc.repository.PhongTapRepository;
@@ -49,6 +51,7 @@ public class DatLich1On1Service {
     private final PhongTapRepository phongTapRepository;
     private final DangKyHocRepository dangKyHocRepository;
     private final DatLichRepository datLichRepository;
+    private final ThanhToanRepository thanhToanRepository;
     private final NguoiDungRepository nguoiDungRepository;
 
     @Transactional(readOnly = true)
@@ -238,6 +241,7 @@ public class DatLich1On1Service {
         LocalDateTime now = LocalDateTime.now(ZONE_VN);
         DangKyHoc dangKy;
         BigDecimal soTien = BigDecimal.ZERO;
+        boolean isNewPendingPayment = false;
 
         if (req.getDangKyId() != null) {
             dangKy = dangKyHocRepository.findById(req.getDangKyId())
@@ -266,7 +270,7 @@ public class DatLich1On1Service {
             if (khoaHoc == null || !"1ON1".equalsIgnoreCase(khoaHoc.getLoaiKhoaHoc())) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Khóa học không phải loại 1-on-1");
             }
-            soTien = khoaHoc.getGiaTien();
+            soTien = khoaHoc.getGiaTien() != null ? khoaHoc.getGiaTien() : BigDecimal.ZERO;
             dangKy = DangKyHoc.builder()
                     .hocVien(hocVien)
                     .khoaHoc(khoaHoc)
@@ -279,6 +283,19 @@ public class DatLich1On1Service {
                     .trangThaiDangKy("CHO_THANH_TOAN")
                     .build();
             dangKy = dangKyHocRepository.save(dangKy);
+            isNewPendingPayment = true;
+        }
+
+        if (isNewPendingPayment) {
+            ThanhToan thanhToan = ThanhToan.builder()
+                    .dangKyHoc(dangKy)
+                    .nguoiThanhToan(hocVien)
+                    .soTien(soTien)
+                    .phuongThucThanhToan("CHUYEN_KHOAN")
+                    .trangThai("CHO_XAC_NHAN")
+                    .ngayThanhToan(now)
+                    .build();
+            thanhToanRepository.save(thanhToan);
         }
 
         // 5. Tạo BuoiHoc (1ON1, LopHocID = NULL, SAP_TOI) và DatLich (DA_DAT)

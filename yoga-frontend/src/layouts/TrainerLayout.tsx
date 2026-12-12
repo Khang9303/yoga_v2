@@ -12,6 +12,8 @@ import { useAuth } from "../auth/AuthContext";
 const { Header, Sider, Content } = Layout;
 const { Text } = Typography;
 
+const SIDER_WIDTH = 240;
+
 export default function TrainerLayout() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -43,10 +45,20 @@ export default function TrainerLayout() {
   return (
     <Layout style={{ minHeight: "100vh" }}>
       <Sider
-        width={240}
+        width={SIDER_WIDTH}
         breakpoint="lg"
         collapsedWidth="0"
-        style={{ background: "#FFFFFF", borderRight: "1px solid #E4E1D8" }}
+        style={{
+          position: "fixed",
+          top: 0,
+          bottom: 0,
+          left: 0,
+          height: "100vh",
+          overflowY: "auto",
+          zIndex: 100,
+          background: "#FFFFFF",
+          borderRight: "1px solid #E4E1D8",
+        }}
       >
         <div
           style={{
@@ -72,7 +84,7 @@ export default function TrainerLayout() {
         />
       </Sider>
 
-      <Layout style={{ background: "#F7F5F0" }}>
+      <Layout style={{ marginLeft: SIDER_WIDTH, background: "#F7F5F0" }}>
         <Header
           style={{
             background: "#FFFFFF",

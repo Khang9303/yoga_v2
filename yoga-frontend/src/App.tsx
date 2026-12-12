@@ -29,6 +29,13 @@ import StudentHoaDonPage from "./pages/student/StudentHoaDonPage";
 import StudentLichPage from "./pages/student/StudentLichPage";
 import StudentGoiCuaToiPage from "./pages/student/StudentGoiCuaToiPage";
 import StudentDatLich1On1Page from "./pages/student/StudentDatLich1On1Page";
+import StudentDanhGiaPage from "./pages/student/StudentDanhGiaPage";
+import ReceptionHocVienPage from "./pages/reception/ReceptionHocVienPage";
+import ReceptionDatLichPage from "./pages/reception/ReceptionDatLichPage";
+import ReceptionThanhToanPage from "./pages/reception/ReceptionThanhToanPage";
+import ReceptionLichPage from "./pages/reception/ReceptionLichPage";
+import TrainerLichPage from "./pages/trainer/TrainerLichPage";
+import TrainerDanhGiaPage from "./pages/trainer/TrainerDanhGiaPage";
 
 export default function App() {
   return (
@@ -77,6 +84,7 @@ export default function App() {
             <Route path="lich" element={<StudentLichPage />} />
             <Route path="goi-cua-toi" element={<StudentGoiCuaToiPage />} />
             <Route path="dat-lich-1on1" element={<StudentDatLich1On1Page />} />
+            <Route path="danh-gia" element={<StudentDanhGiaPage />} />
             <Route path="hoa-don" element={<StudentHoaDonPage />} />
             <Route path="ho-so" element={<StudentHoSoPage />} />
           </Route>
@@ -100,26 +108,8 @@ export default function App() {
                 />
               }
             />
-            <Route
-              path="lich"
-              element={
-                <RolePlaceholderPage
-                  title="Lịch dạy & Điểm danh"
-                  stepCode="HL.1 – HL.4"
-                  description="Thời khóa biểu giảng dạy, xem hồ sơ sức khỏe được chia sẻ và điểm danh."
-                />
-              }
-            />
-            <Route
-              path="danh-gia"
-              element={
-                <RolePlaceholderPage
-                  title="Đánh giá từ học viên"
-                  stepCode="HL.5"
-                  description="Xem điểm đánh giá trung bình và nhận xét từng buổi dạy."
-                />
-              }
-            />
+            <Route path="lich" element={<TrainerLichPage />} />
+            <Route path="danh-gia" element={<TrainerDanhGiaPage />} />
           </Route>
 
           {/* 4. Khu vực Lễ tân */}
@@ -141,37 +131,10 @@ export default function App() {
                 />
               }
             />
-            <Route
-              path="hoc-vien"
-              element={
-                <RolePlaceholderPage
-                  title="Tra cứu & Tạo tài khoản học viên"
-                  stepCode="LT.1 – LT.2"
-                  description="Tìm kiếm học viên, kiểm tra số buổi còn lại và tạo tài khoản mới tại quầy."
-                />
-              }
-            />
-            <Route
-              path="dat-lich"
-              element={
-                <RolePlaceholderPage
-                  title="Đặt lịch tại quầy"
-                  stepCode="LT.3"
-                  description="Đăng ký lớp nhóm hoặc đặt ca 1-on-1 hộ học viên."
-                />
-              }
-            />
-            <Route path="thanh-toan" element={<StaffThanhToanPage />} />
-            <Route
-              path="lich"
-              element={
-                <RolePlaceholderPage
-                  title="Lịch & Tra cứu phòng trống"
-                  stepCode="LT.5"
-                  description="Xem lịch tập toàn phòng tập và kiểm tra phòng trống theo khung giờ."
-                />
-              }
-            />
+            <Route path="hoc-vien" element={<ReceptionHocVienPage />} />
+            <Route path="dat-lich" element={<ReceptionDatLichPage />} />
+            <Route path="thanh-toan" element={<ReceptionThanhToanPage />} />
+            <Route path="lich" element={<ReceptionLichPage />} />
           </Route>
 
           {/* 5. Khu vực Quản trị viên (Admin) */}

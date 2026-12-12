@@ -9,6 +9,7 @@ import {
   HomeOutlined,
   LogoutOutlined,
   PlusCircleOutlined,
+  StarOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -51,6 +52,11 @@ export default function StudentLayout() {
       key: "/hoc-vien/dat-lich-1on1",
       icon: <PlusCircleOutlined />,
       label: <Link to="/hoc-vien/dat-lich-1on1">Đặt lịch 1-on-1</Link>,
+    },
+    {
+      key: "/hoc-vien/danh-gia",
+      icon: <StarOutlined />,
+      label: <Link to="/hoc-vien/danh-gia">Đánh giá buổi học</Link>,
     },
     {
       key: "/hoc-vien/hoa-don",

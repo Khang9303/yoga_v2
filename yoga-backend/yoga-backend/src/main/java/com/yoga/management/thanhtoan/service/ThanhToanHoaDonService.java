@@ -20,6 +20,8 @@ import com.yoga.management.thanhtoan.entity.HoaDon;
 import com.yoga.management.thanhtoan.repository.HoaDonRepository;
 import com.yoga.management.thongbao.entity.ThongBaoEmail;
 import com.yoga.management.thongbao.repository.ThongBaoEmailRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -39,6 +41,9 @@ public class ThanhToanHoaDonService {
 
     private static final ZoneId VIETNAM_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private static final DateTimeFormatter INVOICE_DATE_FMT = DateTimeFormatter.ofPattern("yyyyMMdd");
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     private final ThanhToanRepository thanhToanRepository;
     private final DangKyHocRepository dangKyHocRepository;
@@ -98,11 +103,26 @@ public class ThanhToanHoaDonService {
             thanhToan.setMaGiaoDich(maGd);
         }
 
-        // 1. Cập nhật ThanhToan -> THANH_CONG
+        // 1. Cập nhật ThanhToan -> THANH_CONG và đóng các giao dịch CHO_XAC_NHAN khác của cùng đơn
         thanhToan.setTrangThai("THANH_CONG");
         thanhToan.setNguoiXacNhan(nhanVien);
         thanhToan.setNgayXacNhan(now);
         ThanhToan savedTt = thanhToanRepository.save(thanhToan);
+
+        entityManager.createQuery("""
+                UPDATE ThanhToan tt
+                SET tt.trangThai = 'THAT_BAI',
+                    tt.nguoiXacNhan = :nhanVien,
+                    tt.ngayXacNhan = :now
+                WHERE tt.dangKyHoc.dangKyId = :dangKyId
+                  AND tt.thanhToanId <> :currentTtId
+                  AND tt.trangThai = 'CHO_XAC_NHAN'
+                """)
+                .setParameter("nhanVien", nhanVien)
+                .setParameter("now", now)
+                .setParameter("dangKyId", dk.getDangKyId())
+                .setParameter("currentTtId", savedTt.getThanhToanId())
+                .executeUpdate();
 
         // 2. Cập nhật DangKyHoc -> THANH_CONG & DA_THANH_TOAN, tính NgayHetHan
         KhoaHoc khoaHoc = dk.getKhoaHoc();
@@ -192,7 +212,6 @@ public class ThanhToanHoaDonService {
                     "Giao dịch này đã được xử lý (" + thanhToan.getTrangThai() + ")");
         }
 
-        // Theo rule D: ThanhToan -> THAT_BAI, DangKyHoc vẫn giữ CHO_THANH_TOAN đến hết HanGiuCho
         thanhToan.setTrangThai("THAT_BAI");
         thanhToan.setNguoiXacNhan(nhanVien);
         thanhToan.setNgayXacNhan(now);
