@@ -19,4 +19,5 @@ public interface DiemDanhRepository extends JpaRepository<DiemDanh, Integer> {
             ORDER BY bh.ngayHoc DESC, bh.gioBatDau DESC
             """)
     List<DiemDanh> findAllByHocVienIdOrderByBuoiHocDesc(@Param("hocVienId") Integer hocVienId);
+//    List<DiemDanh> findAllByBuoiHoc_BuoiHocIdAndTruBuoiTrue(Integer buoiHocId);
 }

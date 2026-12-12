@@ -67,4 +67,16 @@ public interface DangKyHocRepository extends JpaRepository<DangKyHoc, Integer> {
               AND d.hanGiuCho <= :now
             """)
     List<DangKyHoc> findExpiredHoldings(@Param("now") LocalDateTime now);
+    
+    @Query("""
+            SELECT COUNT(d) FROM DangKyHoc d
+            WHERE d.trangThaiDangKy <> 'DA_HUY'
+              AND (d.trangThaiThanhToan = 'DA_THANH_TOAN' OR d.trangThaiDangKy = 'THANH_CONG')
+              AND d.ngayDangKy >= :tuThoiDiem
+              AND d.ngayDangKy <= :denThoiDiem
+            """)
+    long countSuccessfulRegistrationsInPeriod(
+            @Param("tuThoiDiem") LocalDateTime tuThoiDiem,
+            @Param("denThoiDiem") LocalDateTime denThoiDiem);
+    
 }

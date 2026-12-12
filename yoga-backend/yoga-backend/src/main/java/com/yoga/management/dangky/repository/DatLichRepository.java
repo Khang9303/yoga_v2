@@ -25,6 +25,16 @@ public interface DatLichRepository extends JpaRepository<DatLich, Integer> {
     @Query("""
             SELECT dl FROM DatLich dl
             JOIN FETCH dl.buoiHoc bh
+            JOIN FETCH dl.hocVien hv
+            JOIN FETCH dl.dangKyHoc dk
+            WHERE dl.buoiHoc.buoiHocId = :buoiHocId
+              AND dl.trangThai = 'DA_DAT'
+            """)
+    List<DatLich> findActiveByBuoiHocId(@Param("buoiHocId") Integer buoiHocId);
+
+    @Query("""
+            SELECT dl FROM DatLich dl
+            JOIN FETCH dl.buoiHoc bh
             WHERE dl.dangKyHoc.dangKyId = :dangKyId
               AND dl.trangThai <> 'DA_HUY'
             """)
@@ -76,4 +86,11 @@ public interface DatLichRepository extends JpaRepository<DatLich, Integer> {
               AND bh.trangThai <> 'HOAN_THANH'
             """)
     long countActiveUnfinishedBookingsByDangKyId(@Param("dangKyId") Integer dangKyId);
+    
+    @Query("""
+            SELECT COUNT(dl) FROM DatLich dl
+            WHERE dl.buoiHoc.buoiHocId = :buoiHocId
+              AND dl.trangThai = 'DA_DAT'
+            """)
+    long countActiveBookingsByBuoiHocId(@Param("buoiHocId") Integer buoiHocId);
 }

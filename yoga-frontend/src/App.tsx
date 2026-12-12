@@ -16,6 +16,7 @@ import HlvListPage from "./pages/public/HlvListPage";
 import HlvDetailPage from "./pages/public/HlvDetailPage";
 import PhongTapPage from "./pages/public/PhongTapPage";
 import HomePage from "./pages/public/HomePage";
+import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
 import AdminPhongTapPage from "./pages/admin/AdminPhongTapPage";
 import AdminKhoaHocPage from "./pages/admin/AdminKhoaHocPage";
 import AdminNguoiDungPage from "./pages/admin/AdminNguoiDungPage";
@@ -146,16 +147,7 @@ export default function App() {
               </ProtectedRoute>
             }
           >
-            <Route
-              index
-              element={
-                <RolePlaceholderPage
-                  title="Bảng điều khiển Quản trị viên"
-                  stepCode="AD"
-                  description="Quản lý danh mục, nhân sự, lớp học, thanh toán và thống kê doanh thu."
-                />
-              }
-            />
+            <Route index element={<AdminDashboardPage />} />
             <Route path="phong-tap" element={<AdminPhongTapPage />} />
             <Route path="khoa-hoc" element={<AdminKhoaHocPage />} />
             <Route path="nguoi-dung" element={<AdminNguoiDungPage />} />

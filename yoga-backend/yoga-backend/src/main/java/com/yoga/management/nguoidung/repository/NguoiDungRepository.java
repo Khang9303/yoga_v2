@@ -1,6 +1,7 @@
 package com.yoga.management.nguoidung.repository;
 
 import com.yoga.management.nguoidung.entity.NguoiDung;
+import java.time.LocalDateTime;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -29,4 +30,23 @@ public interface NguoiDungRepository extends JpaRepository<NguoiDung, Integer> {
             @Param("trangThai") Boolean trangThai,
             @Param("keyword") String keyword,
             Pageable pageable);
+
+    @Query("""
+            SELECT COUNT(nd) FROM NguoiDung nd
+            JOIN nd.vaiTro vt
+            WHERE UPPER(vt.tenVaiTro) IN ('ROLE_HOCVIEN', 'HOCVIEN')
+              AND nd.ngayTao >= :tuThoiDiem
+              AND nd.ngayTao <= :denThoiDiem
+            """)
+    long countNewMembersInPeriod(
+            @Param("tuThoiDiem") LocalDateTime tuThoiDiem,
+            @Param("denThoiDiem") LocalDateTime denThoiDiem);
+
+    @Query("""
+            SELECT COUNT(nd) FROM NguoiDung nd
+            JOIN nd.vaiTro vt
+            WHERE UPPER(vt.tenVaiTro) IN ('ROLE_HOCVIEN', 'HOCVIEN')
+              AND nd.trangThai = true
+            """)
+    long countActiveMembers();
 }

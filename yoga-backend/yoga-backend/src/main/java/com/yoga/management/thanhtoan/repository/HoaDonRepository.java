@@ -1,6 +1,7 @@
 package com.yoga.management.thanhtoan.repository;
 
 import com.yoga.management.thanhtoan.entity.HoaDon;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -21,4 +22,14 @@ public interface HoaDonRepository extends JpaRepository<HoaDon, Integer> {
             ORDER BY hd.ngayLap DESC
             """)
     List<HoaDon> findAllByHocVienIdOrderByNgayLapDesc(@Param("hocVienId") Integer hocVienId);
+
+    @Query("""
+            SELECT h FROM HoaDon h
+            WHERE h.ngayLap >= :tuThoiDiem
+              AND h.ngayLap <= :denThoiDiem
+            ORDER BY h.ngayLap ASC
+            """)
+    List<HoaDon> findAllInPeriod(
+            @Param("tuThoiDiem") LocalDateTime tuThoiDiem,
+            @Param("denThoiDiem") LocalDateTime denThoiDiem);
 }

@@ -1,5 +1,7 @@
 import axiosClient from "./axiosClient";
 import type {
+  AdminDieuChinhBuoiHocPayload,
+  AdminDieuChinhBuoiHocResponse,
   AdminLichFilterParams,
   LichBuoiHocItem,
 } from "../types/adminLich";
@@ -13,6 +15,17 @@ export const adminLichApi = {
       {
         params,
       },
+    );
+    return res.data;
+  },
+
+  dieuChinhBuoiHoc: async (
+    buoiHocId: number,
+    payload: AdminDieuChinhBuoiHocPayload,
+  ): Promise<AdminDieuChinhBuoiHocResponse> => {
+    const res = await axiosClient.put<AdminDieuChinhBuoiHocResponse>(
+      `/api/admin/buoi-hoc/${buoiHocId}`,
+      payload,
     );
     return res.data;
   },

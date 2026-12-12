@@ -24,6 +24,25 @@ export interface LichBuoiHocItem {
 export interface AdminLichFilterParams {
   tuNgay?: string;
   denNgay?: string;
+  khoaHocId?: number;
   hlvId?: number;
   phongId?: number;
+}
+
+export interface AdminDieuChinhBuoiHocPayload {
+  hlvId?: number;
+  phongId?: number;
+  ngayHoc?: string; // YYYY-MM-DD
+  gioBatDau?: string; // HH:mm:ss hoặc HH:mm
+  gioKetThuc?: string; // HH:mm:ss hoặc HH:mm
+  trangThai?: TrangThaiBuoiHocType | string;
+  ghiChu?: string;
+}
+
+export interface AdminDieuChinhBuoiHocResponse {
+  buoiHoc: LichBuoiHocItem;
+  soDatLichDaHuy: number;
+  soBuoiDaHoan: number;
+  soThongBaoDaTao: number;
+  thongDiep: string;
 }
