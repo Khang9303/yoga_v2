@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext";
 import RolePlaceholderPage from "./components/RolePlaceholderPage";
 import PublicLayout from "./layouts/PublicLayout";
@@ -16,7 +16,7 @@ import HlvListPage from "./pages/public/HlvListPage";
 import HlvDetailPage from "./pages/public/HlvDetailPage";
 import PhongTapPage from "./pages/public/PhongTapPage";
 import HomePage from "./pages/public/HomePage";
-import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
+import DashboardPage from "./pages/admin/DashboardPage";
 import AdminPhongTapPage from "./pages/admin/AdminPhongTapPage";
 import AdminKhoaHocPage from "./pages/admin/AdminKhoaHocPage";
 import AdminNguoiDungPage from "./pages/admin/AdminNguoiDungPage";
@@ -147,7 +147,8 @@ export default function App() {
               </ProtectedRoute>
             }
           >
-            <Route index element={<AdminDashboardPage />} />
+            <Route index element={<Navigate replace to="/admin/thong-ke" />} />
+            <Route path="thong-ke" element={<DashboardPage />} />
             <Route path="phong-tap" element={<AdminPhongTapPage />} />
             <Route path="khoa-hoc" element={<AdminKhoaHocPage />} />
             <Route path="nguoi-dung" element={<AdminNguoiDungPage />} />
