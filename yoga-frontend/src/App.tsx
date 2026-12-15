@@ -22,6 +22,7 @@ import AdminKhoaHocPage from "./pages/admin/AdminKhoaHocPage";
 import AdminNguoiDungPage from "./pages/admin/AdminNguoiDungPage";
 import AdminLopHocPage from "./pages/admin/AdminLopHocPage";
 import AdminLichPage from "./pages/admin/AdminLichPage";
+import AdminEmailPage from "./pages/admin/AdminEmailPage";
 import StaffThanhToanPage from "./pages/admin/StaffThanhToanPage";
 import StudentHoSoPage from "./pages/student/StudentHoSoPage";
 import StudentDangKyKhoaHocPage from "./pages/student/StudentDangKyKhoaHocPage";
@@ -155,16 +156,7 @@ export default function App() {
             <Route path="lop-hoc" element={<AdminLopHocPage />} />
             <Route path="lich" element={<AdminLichPage />} />
             <Route path="thanh-toan" element={<StaffThanhToanPage />} />
-            <Route
-              path="email"
-              element={
-                <RolePlaceholderPage
-                  title="Nhật ký gửi Email"
-                  stepCode="AD.9"
-                  description="Theo dõi trạng thái gửi email thông báo và nhắc lịch."
-                />
-              }
-            />
+            <Route path="email" element={<AdminEmailPage />} />
           </Route>
 
           {/* 6. Trang lỗi phân quyền & không tìm thấy */}
