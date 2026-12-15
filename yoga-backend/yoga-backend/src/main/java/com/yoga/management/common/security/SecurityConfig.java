@@ -1,6 +1,8 @@
 package com.yoga.management.common.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.yoga.management.auth.oauth2.GoogleOAuth2FailureHandler;
+import com.yoga.management.auth.oauth2.GoogleOAuth2SuccessHandler;
 import com.yoga.management.common.exception.ApiErrorResponse;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.LocalDateTime;
@@ -17,8 +19,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -29,6 +29,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final GoogleOAuth2SuccessHandler googleOAuth2SuccessHandler;
+    private final GoogleOAuth2FailureHandler googleOAuth2FailureHandler;
     private final ObjectMapper objectMapper;
 
     @Bean
@@ -36,7 +38,7 @@ public class SecurityConfig {
         http
             .csrf(AbstractHttpConfigurer::disable)
             .cors(Customizer.withDefaults())
-            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
             .exceptionHandling(ex -> ex
                 .authenticationEntryPoint((request, response, authException) -> {
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
@@ -69,6 +71,8 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/api/public/**",
                     "/auth/**",
+                    "/oauth2/**",
+                    "/login/oauth2/**",
                     "/v3/api-docs/**",
                     "/swagger-ui/**",
                     "/swagger-ui.html"
@@ -80,14 +84,13 @@ public class SecurityConfig {
                 .requestMatchers("/api/staff/**").hasAnyRole("ADMIN", "LE_TAN")
                 .anyRequest().authenticated()
             )
+            .oauth2Login(oauth2 -> oauth2
+                .successHandler(googleOAuth2SuccessHandler)
+                .failureHandler(googleOAuth2FailureHandler)
+            )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
-    }
-
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
     }
 
     @Bean

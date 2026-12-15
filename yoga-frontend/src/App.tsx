@@ -11,6 +11,10 @@ import ForbiddenPage from "./pages/public/ForbiddenPage";
 import LoginPage from "./pages/public/LoginPage";
 import NotFoundPage from "./pages/public/NotFoundPage";
 import RegisterPage from "./pages/public/RegisterPage";
+import VerifyEmailPage from "./pages/public/VerifyEmailPage";
+import ForgotPasswordPage from "./pages/public/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/public/ResetPasswordPage";
+import OAuth2CallbackPage from "./pages/public/OAuth2CallbackPage";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import HlvListPage from "./pages/public/HlvListPage";
 import HlvDetailPage from "./pages/public/HlvDetailPage";
@@ -54,6 +58,10 @@ export default function App() {
             <Route path="/phong-tap" element={<PhongTapPage />} />
             <Route path="/dang-nhap" element={<LoginPage />} />
             <Route path="/dang-ky" element={<RegisterPage />} />
+            <Route path="/xac-thuc-email" element={<VerifyEmailPage />} />
+            <Route path="/quen-mat-khau" element={<ForgotPasswordPage />} />
+            <Route path="/dat-lai-mat-khau" element={<ResetPasswordPage />} />
+            <Route path="/oauth2/callback" element={<OAuth2CallbackPage />} />
           </Route>
 
           {/* 2. Khu vực Học viên */}

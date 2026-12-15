@@ -20,6 +20,7 @@ import com.yoga.management.thanhtoan.entity.HoaDon;
 import com.yoga.management.thanhtoan.repository.HoaDonRepository;
 import com.yoga.management.thongbao.entity.ThongBaoEmail;
 import com.yoga.management.thongbao.repository.ThongBaoEmailRepository;
+import com.yoga.management.thongbao.service.ThongBaoEmailAsyncService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import java.time.LocalDate;
@@ -33,6 +34,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -51,6 +54,7 @@ public class ThanhToanHoaDonService {
     private final BuoiHocRepository buoiHocRepository;
     private final HoaDonRepository hoaDonRepository;
     private final ThongBaoEmailRepository thongBaoEmailRepository;
+    private final ThongBaoEmailAsyncService thongBaoEmailAsyncService;
     private final NguoiDungRepository nguoiDungRepository;
 
     @Transactional(readOnly = true)
@@ -175,7 +179,7 @@ public class ThanhToanHoaDonService {
                 .build();
         hoaDonRepository.save(hoaDon);
 
-        // 5. Ghi hàng đợi ThongBaoEmail (XAC_NHAN_THANH_TOAN)
+        // 5. Ghi hàng đợi ThongBaoEmail (XAC_NHAN_THANH_TOAN) & gửi bất đồng bộ sau khi commit
         NguoiDung hocVien = dk.getHocVien();
         ThongBaoEmail email = ThongBaoEmail.builder()
                 .nguoiNhan(hocVien)
@@ -191,7 +195,20 @@ public class ThanhToanHoaDonService {
                 .soLanThu(0)
                 .ngayTao(now)
                 .build();
-        thongBaoEmailRepository.save(email);
+        ThongBaoEmail savedEmail = thongBaoEmailRepository.save(email);
+        Integer emailId = savedEmail.getThongBaoId();
+        if (emailId != null) {
+            if (TransactionSynchronizationManager.isSynchronizationActive()) {
+                TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        thongBaoEmailAsyncService.guiBatDongBo(emailId);
+                    }
+                });
+            } else {
+                thongBaoEmailAsyncService.guiBatDongBo(emailId);
+            }
+        }
 
         return toStaffResponse(savedTt);
     }

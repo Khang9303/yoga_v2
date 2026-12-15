@@ -1,6 +1,15 @@
 import { useMutation } from "@tanstack/react-query";
-import { Alert, Button, Card, Form, Input, Typography, message } from "antd";
-import { LockOutlined, MailOutlined } from "@ant-design/icons";
+import {
+  Alert,
+  Button,
+  Card,
+  Divider,
+  Form,
+  Input,
+  Typography,
+  message,
+} from "antd";
+import { GoogleOutlined, LockOutlined, MailOutlined } from "@ant-design/icons";
 import { AxiosError } from "axios";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -11,10 +20,20 @@ import type { LoginRequest } from "../../types/auth";
 
 const { Title, Text } = Typography;
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
+
 export default function LoginPage() {
   const [form] = Form.useForm<LoginRequest>();
-  const [errorAlert, setErrorAlert] = useState<string | null>(null);
   const [searchParams] = useSearchParams();
+  const oauth2ErrorMessage =
+    searchParams.get("oauth2Error") === "true"
+      ? searchParams.get("error") ||
+        "Đăng nhập bằng Google thất bại. Vui lòng thử lại."
+      : null;
+  const [errorAlert, setErrorAlert] = useState<string | null>(
+    oauth2ErrorMessage,
+  );
   const navigate = useNavigate();
   const { login } = useAuth();
 
@@ -43,6 +62,10 @@ export default function LoginPage() {
   const handleFinish = (values: LoginRequest) => {
     setErrorAlert(null);
     loginMutation.mutate(values);
+  };
+
+  const handleGoogleLogin = () => {
+    window.location.href = `${API_BASE_URL}/oauth2/authorization/google`;
   };
 
   return (
@@ -102,6 +125,7 @@ export default function LoginPage() {
             label="Mật khẩu"
             name="matKhau"
             rules={[{ required: true, message: "Vui lòng nhập mật khẩu" }]}
+            style={{ marginBottom: 8 }}
           >
             <Input.Password
               prefix={<LockOutlined />}
@@ -110,7 +134,16 @@ export default function LoginPage() {
             />
           </Form.Item>
 
-          <Form.Item style={{ marginBottom: 12, marginTop: 24 }}>
+          <div style={{ textAlign: "right", marginBottom: 16 }}>
+            <Link
+              to="/quen-mat-khau"
+              style={{ color: "#3F6B5C", fontSize: 13, fontWeight: 500 }}
+            >
+              Quên mật khẩu?
+            </Link>
+          </div>
+
+          <Form.Item style={{ marginBottom: 12 }}>
             <Button
               type="primary"
               htmlType="submit"
@@ -123,10 +156,43 @@ export default function LoginPage() {
           </Form.Item>
         </Form>
 
+        <Divider
+          plain
+          style={{ margin: "12px 0", color: "#8C8C8C", fontSize: 13 }}
+        >
+          hoặc
+        </Divider>
+
+        <Button
+          icon={<GoogleOutlined />}
+          size="large"
+          block
+          onClick={handleGoogleLogin}
+          style={{
+            marginBottom: 16,
+            borderColor: "#D9D6CC",
+            fontWeight: 500,
+          }}
+        >
+          Đăng nhập bằng Google
+        </Button>
+
         <div style={{ textAlign: "center", marginTop: 8 }}>
           <Text type="secondary">Chưa có tài khoản học viên? </Text>
           <Link to="/dang-ky" style={{ color: "#3F6B5C", fontWeight: 500 }}>
             Đăng ký ngay
+          </Link>
+        </div>
+
+        <div style={{ textAlign: "center", marginTop: 6 }}>
+          <Text type="secondary" style={{ fontSize: 13 }}>
+            Chưa xác thực email?{" "}
+          </Text>
+          <Link
+            to="/xac-thuc-email"
+            style={{ color: "#3F6B5C", fontSize: 13, fontWeight: 500 }}
+          >
+            Gửi lại xác thực
           </Link>
         </div>
       </Card>

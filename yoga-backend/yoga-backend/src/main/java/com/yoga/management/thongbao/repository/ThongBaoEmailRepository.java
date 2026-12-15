@@ -1,6 +1,7 @@
 package com.yoga.management.thongbao.repository;
 
 import com.yoga.management.thongbao.entity.ThongBaoEmail;
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -26,4 +27,10 @@ public interface ThongBaoEmailRepository extends JpaRepository<ThongBaoEmail, In
             @Param("loaiThongBao") String loaiThongBao,
             @Param("keyword") String keyword,
             Pageable pageable);
+
+    List<ThongBaoEmail> findTop50ByTrangThaiInAndSoLanThuLessThanOrderByNgayTaoAsc(
+            List<String> trangThaiList, Integer maxSoLanThu);
+
+    boolean existsByNguoiNhan_NguoiDungIdAndBuoiHoc_BuoiHocIdAndLoaiThongBao(
+            Integer nguoiNhanId, Integer buoiHocId, String loaiThongBao);
 }
