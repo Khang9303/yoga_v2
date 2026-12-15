@@ -4,6 +4,7 @@ import {
   CalendarOutlined,
   HomeOutlined,
   LogoutOutlined,
+  MessageOutlined,
   StarOutlined,
 } from "@ant-design/icons";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -34,6 +35,11 @@ export default function TrainerLayout() {
       key: "/huan-luyen-vien/danh-gia",
       icon: <StarOutlined />,
       label: <Link to="/huan-luyen-vien/danh-gia">Đánh giá của tôi</Link>,
+    },
+    {
+      key: "/huan-luyen-vien/chat",
+      icon: <MessageOutlined />,
+      label: <Link to="/huan-luyen-vien/chat">Tin nhắn</Link>,
     },
   ];
 

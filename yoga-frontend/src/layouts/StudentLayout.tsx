@@ -8,6 +8,7 @@ import {
   GiftOutlined,
   HomeOutlined,
   LogoutOutlined,
+  MessageOutlined,
   PlusCircleOutlined,
   StarOutlined,
   UserOutlined,
@@ -62,6 +63,11 @@ export default function StudentLayout() {
       key: "/hoc-vien/hoa-don",
       icon: <CreditCardOutlined />,
       label: <Link to="/hoc-vien/hoa-don">Giao dịch & Hóa đơn</Link>,
+    },
+    {
+      key: "/hoc-vien/chat",
+      icon: <MessageOutlined />,
+      label: <Link to="/hoc-vien/chat">Tin nhắn</Link>,
     },
     {
       key: "/hoc-vien/ho-so",
