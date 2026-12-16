@@ -1,8 +1,8 @@
 import React from "react";
 import { usePageTitle } from "../../hooks/usePageTitle";
-import { ChatBoxPanel } from "../../components/ChatBoxPanel";
+import { ChatPage } from "../shared/ChatPage";
 
 export const StudentChatPage: React.FC = () => {
   usePageTitle("Tin nhắn - Yoga Studio");
-  return <ChatBoxPanel />;
+  return <ChatPage />;
 };

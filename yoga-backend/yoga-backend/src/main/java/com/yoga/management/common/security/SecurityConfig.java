@@ -73,11 +73,13 @@ public class SecurityConfig {
                     "/auth/**",
                     "/oauth2/**",
                     "/login/oauth2/**",
+                    "/ws/**",
                     "/ws-chat/**",
                     "/v3/api-docs/**",
                     "/swagger-ui/**",
                     "/swagger-ui.html"
                 ).permitAll()
+                .requestMatchers("/api/chat/**").hasAnyRole("HOC_VIEN", "HLV", "LE_TAN")
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/le-tan/**").hasRole("LE_TAN")
                 .requestMatchers("/api/hlv/**").hasRole("HLV")

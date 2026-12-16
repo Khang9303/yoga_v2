@@ -1,7 +1,5 @@
-import { useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext";
-import { ChatBoxPanel } from "./components/ChatBoxPanel";
 import RolePlaceholderPage from "./components/RolePlaceholderPage";
 import PublicLayout from "./layouts/PublicLayout";
 import StaffLayout from "./layouts/StaffLayout";
@@ -39,20 +37,14 @@ import StudentGoiCuaToiPage from "./pages/student/StudentGoiCuaToiPage";
 import StudentDatLich1On1Page from "./pages/student/StudentDatLich1On1Page";
 import StudentDanhGiaPage from "./pages/student/StudentDanhGiaPage";
 import { StudentChatPage } from "./pages/student/StudentChatPage";
+import { TrainerChatPage } from "./pages/trainer/TrainerChatPage";
+import { ReceptionChatPage } from "./pages/reception/ReceptionChatPage";
 import ReceptionHocVienPage from "./pages/reception/ReceptionHocVienPage";
 import ReceptionDatLichPage from "./pages/reception/ReceptionDatLichPage";
 import ReceptionThanhToanPage from "./pages/reception/ReceptionThanhToanPage";
 import ReceptionLichPage from "./pages/reception/ReceptionLichPage";
 import TrainerLichPage from "./pages/trainer/TrainerLichPage";
 import TrainerDanhGiaPage from "./pages/trainer/TrainerDanhGiaPage";
-
-function TrainerChatView() {
-  useEffect(() => {
-    document.title = "Tin nhắn - Yoga Studio";
-  }, []);
-
-  return <ChatBoxPanel />;
-}
 
 export default function App() {
   return (
@@ -107,6 +99,8 @@ export default function App() {
             <Route path="dat-lich-1on1" element={<StudentDatLich1On1Page />} />
             <Route path="danh-gia" element={<StudentDanhGiaPage />} />
             <Route path="hoa-don" element={<StudentHoaDonPage />} />
+            <Route path="tin-nhan" element={<StudentChatPage />} />
+            <Route path="tin-nhan/:nguoiDungId" element={<StudentChatPage />} />
             <Route path="chat" element={<StudentChatPage />} />
             <Route path="ho-so" element={<StudentHoSoPage />} />
           </Route>
@@ -132,7 +126,9 @@ export default function App() {
             />
             <Route path="lich" element={<TrainerLichPage />} />
             <Route path="danh-gia" element={<TrainerDanhGiaPage />} />
-            <Route path="chat" element={<TrainerChatView />} />
+            <Route path="tin-nhan" element={<TrainerChatPage />} />
+            <Route path="tin-nhan/:nguoiDungId" element={<TrainerChatPage />} />
+            <Route path="chat" element={<TrainerChatPage />} />
           </Route>
 
           {/* 4. Khu vực Lễ tân */}
@@ -158,6 +154,12 @@ export default function App() {
             <Route path="dat-lich" element={<ReceptionDatLichPage />} />
             <Route path="thanh-toan" element={<ReceptionThanhToanPage />} />
             <Route path="lich" element={<ReceptionLichPage />} />
+            <Route path="tin-nhan" element={<ReceptionChatPage />} />
+            <Route
+              path="tin-nhan/:nguoiDungId"
+              element={<ReceptionChatPage />}
+            />
+            <Route path="chat" element={<ReceptionChatPage />} />
           </Route>
 
           {/* 5. Khu vực Quản trị viên (Admin) */}

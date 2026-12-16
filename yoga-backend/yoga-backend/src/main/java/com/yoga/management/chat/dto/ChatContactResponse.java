@@ -15,6 +15,10 @@ public class ChatContactResponse {
     private Integer nguoiDungId;
     private String hoTen;
     private String vaiTro;
+    private Boolean trangThaiTaiKhoan;
+    private boolean coTheGui;
+    private String lyDoKhongGui;
+    private String nguCanh;
     private String lastMessage;
     private LocalDateTime lastMessageTime;
     private long unreadCount;

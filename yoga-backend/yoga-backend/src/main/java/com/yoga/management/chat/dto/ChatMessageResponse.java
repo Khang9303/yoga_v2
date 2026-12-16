@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class ChatMessageResponse {
     private Integer tinNhanId;
+    private String clientId;
     private Integer nguoiGuiId;
     private String tenNguoiGui;
     private Integer nguoiNhanId;

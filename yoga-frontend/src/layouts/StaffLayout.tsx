@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
+  Badge,
   Button,
   ConfigProvider,
   Drawer,
@@ -20,6 +21,7 @@ import {
   LogoutOutlined,
   MailOutlined,
   MenuOutlined,
+  MessageOutlined,
   PlusCircleOutlined,
   ReadOutlined,
   ScheduleOutlined,
@@ -28,6 +30,7 @@ import {
 } from "@ant-design/icons";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { getRoleLabel, useAuth } from "../auth/AuthContext";
+import { ChatProvider, useChatContext } from "../context/ChatProvider";
 
 const { Header, Sider, Content } = Layout;
 const { Text } = Typography;
@@ -35,6 +38,17 @@ const { useBreakpoint } = Grid;
 
 const SIDER_WIDTH = 250;
 const HEADER_HEIGHT = 64;
+
+function ReceptionUnreadBadge() {
+  const { unreadCount } = useChatContext();
+  return (
+    <Badge
+      count={unreadCount}
+      size="small"
+      style={{ backgroundColor: "#D9885B", color: "#2B3A36" }}
+    />
+  );
+}
 
 export default function StaffLayout() {
   const location = useLocation();
@@ -47,10 +61,12 @@ export default function StaffLayout() {
   const isDesktopSider = Boolean(screens.lg);
   const isAdmin = user?.vaiTro === "ROLE_ADMIN";
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMobileDrawerOpen(false);
-  }, [location.pathname]);
+  const selectedKey =
+    !isAdmin &&
+    (location.pathname.startsWith("/le-tan/tin-nhan") ||
+      location.pathname.startsWith("/le-tan/chat"))
+      ? "/le-tan/tin-nhan"
+      : location.pathname;
 
   const adminMenuItems: MenuProps["items"] = [
     {
@@ -121,6 +137,23 @@ export default function StaffLayout() {
       icon: <ScheduleOutlined />,
       label: <Link to="/le-tan/lich">Lịch & Phòng trống</Link>,
     },
+    {
+      key: "/le-tan/tin-nhan",
+      icon: <MessageOutlined />,
+      label: (
+        <Link
+          to="/le-tan/tin-nhan"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <span>Tin nhắn</span>
+          <ReceptionUnreadBadge />
+        </Link>
+      ),
+    },
   ];
 
   const handleLogout = () => {
@@ -165,7 +198,7 @@ export default function StaffLayout() {
         <Menu
           theme="dark"
           mode="inline"
-          selectedKeys={[location.pathname]}
+          selectedKeys={[selectedKey]}
           items={isAdmin ? adminMenuItems : receptionMenuItems}
           onClick={() => setMobileDrawerOpen(false)}
           style={{ background: "#24342F", borderRight: 0, paddingTop: 8 }}
@@ -174,7 +207,7 @@ export default function StaffLayout() {
     </>
   );
 
-  return (
+  const shell = (
     <Layout style={{ minHeight: "100vh" }}>
       {isDesktopSider && (
         <Sider
@@ -291,4 +324,10 @@ export default function StaffLayout() {
       </Layout>
     </Layout>
   );
+
+  if (!isAdmin) {
+    return <ChatProvider>{shell}</ChatProvider>;
+  }
+
+  return shell;
 }

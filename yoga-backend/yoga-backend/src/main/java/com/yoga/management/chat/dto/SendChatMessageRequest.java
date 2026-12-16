@@ -14,4 +14,6 @@ public class SendChatMessageRequest {
     @NotBlank(message = "Nội dung tin nhắn không được để trống")
     @Size(max = 2000, message = "Nội dung tối đa 2000 ký tự")
     private String noiDung;
+
+    private String clientId;
 }

@@ -1,4 +1,4 @@
-import { Button, Layout, Menu, Space, Tag, Typography } from "antd";
+import { Badge, Button, Layout, Menu, Space, Tag, Typography } from "antd";
 import type { MenuProps } from "antd";
 import {
   CalendarOutlined,
@@ -15,18 +15,23 @@ import {
 } from "@ant-design/icons";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import { ChatProvider, useChatContext } from "../context/ChatProvider";
 
 const { Header, Sider, Content } = Layout;
 const { Text } = Typography;
 
-export default function StudentLayout() {
+function StudentLayoutShell() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { unreadCount } = useChatContext();
 
   const selectedKey = location.pathname.startsWith("/hoc-vien/dang-ky")
     ? "/hoc-vien/dang-ky-khoa-hoc"
-    : location.pathname;
+    : location.pathname.startsWith("/hoc-vien/tin-nhan") ||
+        location.pathname.startsWith("/hoc-vien/chat")
+      ? "/hoc-vien/tin-nhan"
+      : location.pathname;
 
   const menuItems: MenuProps["items"] = [
     {
@@ -65,9 +70,25 @@ export default function StudentLayout() {
       label: <Link to="/hoc-vien/hoa-don">Giao dịch & Hóa đơn</Link>,
     },
     {
-      key: "/hoc-vien/chat",
+      key: "/hoc-vien/tin-nhan",
       icon: <MessageOutlined />,
-      label: <Link to="/hoc-vien/chat">Tin nhắn</Link>,
+      label: (
+        <Link
+          to="/hoc-vien/tin-nhan"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <span>Tin nhắn</span>
+          <Badge
+            count={unreadCount}
+            size="small"
+            style={{ backgroundColor: "#D9885B", color: "#2B3A36" }}
+          />
+        </Link>
+      ),
     },
     {
       key: "/hoc-vien/ho-so",
@@ -154,5 +175,13 @@ export default function StudentLayout() {
         </Content>
       </Layout>
     </Layout>
+  );
+}
+
+export default function StudentLayout() {
+  return (
+    <ChatProvider>
+      <StudentLayoutShell />
+    </ChatProvider>
   );
 }

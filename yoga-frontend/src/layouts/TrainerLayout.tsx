@@ -1,4 +1,4 @@
-import { Button, Layout, Menu, Space, Tag, Typography } from "antd";
+import { Badge, Button, Layout, Menu, Space, Tag, Typography } from "antd";
 import type { MenuProps } from "antd";
 import {
   CalendarOutlined,
@@ -9,16 +9,24 @@ import {
 } from "@ant-design/icons";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import { ChatProvider, useChatContext } from "../context/ChatProvider";
 
 const { Header, Sider, Content } = Layout;
 const { Text } = Typography;
 
 const SIDER_WIDTH = 240;
 
-export default function TrainerLayout() {
+function TrainerLayoutShell() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { unreadCount } = useChatContext();
+
+  const selectedKey =
+    location.pathname.startsWith("/huan-luyen-vien/tin-nhan") ||
+    location.pathname.startsWith("/huan-luyen-vien/chat")
+      ? "/huan-luyen-vien/tin-nhan"
+      : location.pathname;
 
   const menuItems: MenuProps["items"] = [
     {
@@ -37,9 +45,25 @@ export default function TrainerLayout() {
       label: <Link to="/huan-luyen-vien/danh-gia">Đánh giá của tôi</Link>,
     },
     {
-      key: "/huan-luyen-vien/chat",
+      key: "/huan-luyen-vien/tin-nhan",
       icon: <MessageOutlined />,
-      label: <Link to="/huan-luyen-vien/chat">Tin nhắn</Link>,
+      label: (
+        <Link
+          to="/huan-luyen-vien/tin-nhan"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <span>Tin nhắn</span>
+          <Badge
+            count={unreadCount}
+            size="small"
+            style={{ backgroundColor: "#D9885B", color: "#2B3A36" }}
+          />
+        </Link>
+      ),
     },
   ];
 
@@ -84,7 +108,7 @@ export default function TrainerLayout() {
         </div>
         <Menu
           mode="inline"
-          selectedKeys={[location.pathname]}
+          selectedKeys={[selectedKey]}
           items={menuItems}
           style={{ borderRight: 0, paddingTop: 8 }}
         />
@@ -115,5 +139,13 @@ export default function TrainerLayout() {
         </Content>
       </Layout>
     </Layout>
+  );
+}
+
+export default function TrainerLayout() {
+  return (
+    <ChatProvider>
+      <TrainerLayoutShell />
+    </ChatProvider>
   );
 }

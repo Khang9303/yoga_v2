@@ -1,27 +1,52 @@
 import axiosClient from "./axiosClient";
-import type { ChatContact, ChatMessage } from "../types/chat";
+import type {
+  ChatContact,
+  ChatConversation,
+  ChatMessagesPage,
+} from "../types/chat";
 
 export const chatApi = {
-  getContacts: async (): Promise<ChatContact[]> => {
-    const res = await axiosClient.get<ChatContact[]>("/api/chat/contacts");
+  lienHe: async (keyword?: string): Promise<ChatContact[]> => {
+    const res = await axiosClient.get<ChatContact[]>("/api/chat/lien-he", {
+      params:
+        keyword && keyword.trim() ? { keyword: keyword.trim() } : undefined,
+    });
     return res.data;
   },
 
-  getMessages: async (otherUserId: number): Promise<ChatMessage[]> => {
-    const res = await axiosClient.get<ChatMessage[]>(
-      `/api/chat/messages/${otherUserId}`,
+  hoiThoai: async (): Promise<ChatConversation[]> => {
+    const res = await axiosClient.get<ChatConversation[]>(
+      "/api/chat/hoi-thoai",
     );
     return res.data;
   },
 
-  sendMessage: async (
-    nguoiNhanId: number,
-    noiDung: string,
-  ): Promise<ChatMessage> => {
-    const res = await axiosClient.post<ChatMessage>("/api/chat/messages", {
-      nguoiNhanId,
-      noiDung,
+  tinNhan: async (
+    voiNguoiId: number,
+    page = 0,
+    size = 30,
+  ): Promise<ChatMessagesPage> => {
+    const res = await axiosClient.get<ChatMessagesPage>("/api/chat/tin-nhan", {
+      params: { voiNguoiId, page, size },
     });
     return res.data;
+  },
+
+  daDoc: async (voiNguoiId: number): Promise<number> => {
+    const res = await axiosClient.post<{ updated?: number }>(
+      "/api/chat/da-doc",
+      null,
+      {
+        params: { voiNguoiId },
+      },
+    );
+    return res.data?.updated ?? 0;
+  },
+
+  chuaDocSoLuong: async (): Promise<number> => {
+    const res = await axiosClient.get<{ unreadCount?: number }>(
+      "/api/chat/chua-doc/so-luong",
+    );
+    return res.data?.unreadCount ?? 0;
   },
 };
