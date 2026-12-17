@@ -5,9 +5,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { notification } from "antd";
 import { useQueryClient } from "@tanstack/react-query";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { chatApi } from "../api/chatApi";
 import { useChatSocket } from "../hooks/useChatSocket";
@@ -56,7 +55,6 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const location = useLocation();
-  const navigate = useNavigate();
 
   const isChatAllowed = Boolean(
     user?.id &&
@@ -170,16 +168,15 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
 
     setLocalMessagesByPeer((prev) => {
       const list = prev[peerId] ?? [];
-      const filtered = incoming.clientId
-        ? list.filter((item) => item.clientId !== incoming.clientId)
-        : list;
-
-      if (filtered.some((item) => item.tinNhanId === incoming.tinNhanId)) {
-        return {
-          ...prev,
-          [peerId]: filtered,
-        };
-      }
+      const filtered = list.filter((item) => {
+        if (incoming.clientId && item.clientId === incoming.clientId) {
+          return false;
+        }
+        if (incoming.tinNhanId > 0 && item.tinNhanId === incoming.tinNhanId) {
+          return false;
+        }
+        return true;
+      });
 
       const normalized: ChatMessage = {
         ...incoming,
@@ -234,20 +231,6 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
           CHAT_UNREAD_QUERY_KEY,
           (prev = 0) => prev + 1,
         );
-        const notifKey = `chat-msg-${incoming.tinNhanId}`;
-        notification.info({
-          key: notifKey,
-          message: `Tin nhắn mới từ ${incoming.tenNguoiGui}`,
-          description: incoming.noiDung,
-          placement: "bottomRight",
-          duration: 5,
-          style: { cursor: "pointer" },
-          onClick: () => {
-            notification.destroy(notifKey);
-            setActivePeerId(peerId);
-            navigate(`${getChatBasePath()}/${peerId}`);
-          },
-        });
       }
     }
   };

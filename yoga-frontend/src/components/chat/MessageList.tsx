@@ -30,6 +30,11 @@ interface MessageListProps {
   onOpenHealthProfile?: () => void;
 }
 
+function getLastMsgKey(msg?: ChatMessage): string | undefined {
+  if (!msg) return undefined;
+  return msg.clientId || String(msg.tinNhanId);
+}
+
 export const MessageList: React.FC<MessageListProps> = ({
   currentUserId,
   peerId,
@@ -50,7 +55,7 @@ export const MessageList: React.FC<MessageListProps> = ({
   const prevScrollHeightRef = useRef<number>(0);
   const restoringScrollRef = useRef<boolean>(false);
   const prevPeerIdRef = useRef<number | undefined>(undefined);
-  const prevLastMsgIdRef = useRef<number | undefined>(undefined);
+  const prevLastMsgKeyRef = useRef<string | undefined>(undefined);
   const hasNewBelowRef = useRef<boolean>(false);
 
   const [hasNewBelow, setHasNewBelow] = useState(false);
@@ -75,7 +80,6 @@ export const MessageList: React.FC<MessageListProps> = ({
     [setNewBelowFlag],
   );
 
-  // Điều chỉnh vị trí cuộn đồng bộ trước khi paint (không gọi setState)
   useLayoutEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -94,7 +98,10 @@ export const MessageList: React.FC<MessageListProps> = ({
     }
 
     const lastMsg = messages[messages.length - 1];
-    if (lastMsg && messages.length > 0) {
+    const lastKey = getLastMsgKey(lastMsg);
+    const hasNewLastMsg = lastKey !== prevLastMsgKeyRef.current;
+
+    if (hasNewLastMsg && lastMsg && messages.length > 0) {
       const isMine = lastMsg.nguoiGuiId === currentUserId;
       if (isMine || isNearBottom()) {
         el.scrollTop = el.scrollHeight;
@@ -102,15 +109,14 @@ export const MessageList: React.FC<MessageListProps> = ({
     }
   }, [messages, peerId, currentUserId, isNearBottom]);
 
-  // Cập nhật cờ nút "Tin mới" qua effect riêng
   useEffect(() => {
     const peerChanged = prevPeerIdRef.current !== peerId;
     prevPeerIdRef.current = peerId;
 
     const lastMsg = messages[messages.length - 1];
-    const lastId = lastMsg?.tinNhanId;
-    const hasNewLastMsg = prevLastMsgIdRef.current !== lastId;
-    prevLastMsgIdRef.current = lastId;
+    const lastKey = getLastMsgKey(lastMsg);
+    const hasNewLastMsg = prevLastMsgKeyRef.current !== lastKey;
+    prevLastMsgKeyRef.current = lastKey;
 
     if (peerChanged) {
       setNewBelowFlag(false);
@@ -180,6 +186,7 @@ export const MessageList: React.FC<MessageListProps> = ({
         style={{
           flex: 1,
           overflowY: "auto",
+          overscrollBehavior: "contain",
           padding: "14px 16px 20px",
         }}
       >

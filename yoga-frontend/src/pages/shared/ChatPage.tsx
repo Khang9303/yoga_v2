@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Card, Grid } from "antd";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
@@ -17,6 +17,12 @@ import type {
 } from "../../types/chat";
 
 const { useBreakpoint } = Grid;
+
+function parsePositiveId(raw?: string | null): number | undefined {
+  if (!raw) return undefined;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : undefined;
+}
 
 export const ChatPage: React.FC = () => {
   const { user } = useAuth();
@@ -48,17 +54,16 @@ export const ChatPage: React.FC = () => {
   >({});
 
   const conversationsQuery = useConversations(isChatAllowed);
-  const conversations = conversationsQuery.data ?? [];
+  const conversations = useMemo(
+    () => conversationsQuery.data ?? [],
+    [conversationsQuery.data],
+  );
 
   const voiParam = searchParams.get("voi");
-  let parsedRoutePeerId: number | undefined;
-  if (routePeerIdParam) {
-    const n = Number(routePeerIdParam);
-    if (Number.isFinite(n) && n > 0) parsedRoutePeerId = n;
-  } else if (voiParam) {
-    const n = Number(voiParam);
-    if (Number.isFinite(n) && n > 0) parsedRoutePeerId = n;
-  }
+  const parsedRoutePeerId = useMemo(
+    () => parsePositiveId(routePeerIdParam) ?? parsePositiveId(voiParam),
+    [routePeerIdParam, voiParam],
+  );
 
   const selectedPeerId =
     parsedRoutePeerId ??
@@ -76,88 +81,116 @@ export const ChatPage: React.FC = () => {
     };
   }, [selectedPeerId, setActivePeerId, markPeerRead]);
 
-  const convMap = new Map<number, ChatConversation>();
-  for (const c of conversations) {
-    convMap.set(c.nguoiDungId, c);
-  }
-  for (const d of Object.values(draftContacts)) {
-    if (!convMap.has(d.nguoiDungId)) {
-      convMap.set(d.nguoiDungId, d);
+  const mergedConversations = useMemo(() => {
+    const convMap = new Map<number, ChatConversation>();
+    for (const c of conversations) {
+      convMap.set(c.nguoiDungId, c);
     }
-  }
-  const mergedConversations = Array.from(convMap.values());
+    for (const d of Object.values(draftContacts)) {
+      if (!convMap.has(d.nguoiDungId)) {
+        convMap.set(d.nguoiDungId, d);
+      }
+    }
+    return Array.from(convMap.values());
+  }, [conversations, draftContacts]);
 
-  const activeConversation = mergedConversations.find(
-    (c) => c.nguoiDungId === selectedPeerId,
+  const activeConversation = useMemo(
+    () => mergedConversations.find((c) => c.nguoiDungId === selectedPeerId),
+    [mergedConversations, selectedPeerId],
   );
 
   const messagesQuery = useMessages(selectedPeerId, isChatAllowed);
-
   const optimistic = selectedPeerId
     ? getOptimisticMessages(selectedPeerId)
     : [];
-  const msgMap = new Map<string, ChatMessage>();
-  for (const m of messagesQuery.historyMessages) {
-    const key = m.clientId ? `client:${m.clientId}` : `id:${m.tinNhanId}`;
-    msgMap.set(key, m);
-  }
-  for (const m of optimistic) {
-    const key = m.clientId ? `client:${m.clientId}` : `id:${m.tinNhanId}`;
-    msgMap.set(key, m);
-  }
 
-  const allMessages = Array.from(msgMap.values()).sort((a, b) => {
-    const diff =
-      new Date(a.thoiGianGui).getTime() - new Date(b.thoiGianGui).getTime();
-    return diff !== 0 ? diff : a.tinNhanId - b.tinNhanId;
-  });
+  const allMessages = useMemo(() => {
+    const msgMap = new Map<string, ChatMessage>();
+    const historyIds = new Set<number>();
+    const historyClientIds = new Set<string>();
 
-  const handleSelectPeer = (peerId: number) => {
-    const base = getChatBasePath();
-    if (isMobile) {
-      navigate(`${base}/${peerId}`);
-    } else {
-      navigate(`${base}/${peerId}`, { replace: true });
+    for (const m of messagesQuery.historyMessages) {
+      if (m.tinNhanId > 0) historyIds.add(m.tinNhanId);
+      if (m.clientId) historyClientIds.add(m.clientId);
+      const key =
+        m.tinNhanId > 0 ? `id:${m.tinNhanId}` : `client:${m.clientId}`;
+      msgMap.set(key, m);
     }
-  };
 
-  const handleBackMobile = () => {
-    navigate(getChatBasePath());
-  };
+    for (const m of optimistic) {
+      if (m.tinNhanId > 0 && historyIds.has(m.tinNhanId)) continue;
+      if (m.clientId && historyClientIds.has(m.clientId)) continue;
+      const key =
+        m.tinNhanId > 0 ? `id:${m.tinNhanId}` : `client:${m.clientId}`;
+      msgMap.set(key, m);
+    }
 
-  const handleSelectFromPicker = (contact: ChatContact) => {
-    setDraftContacts((prev) => ({
-      ...prev,
-      [contact.nguoiDungId]: {
-        ...contact,
-        lastMessage: contact.lastMessage ?? null,
-        lastMessageTime: contact.lastMessageTime ?? null,
-        unreadCount: contact.unreadCount ?? 0,
-      },
-    }));
-    handleSelectPeer(contact.nguoiDungId);
-  };
+    return Array.from(msgMap.values()).sort((a, b) => {
+      const diff =
+        new Date(a.thoiGianGui).getTime() - new Date(b.thoiGianGui).getTime();
+      return diff !== 0 ? diff : a.tinNhanId - b.tinNhanId;
+    });
+  }, [messagesQuery.historyMessages, optimistic]);
 
-  const handleSendMessage = async (text: string) => {
-    if (!selectedPeerId) return;
-    try {
-      await sendMessage(selectedPeerId, text);
-    } catch (err: unknown) {
-      const status = (err as { response?: { status?: number } })?.response
-        ?.status;
-      if (status === 403) {
-        markPeerReadOnlyOnError(
-          selectedPeerId,
-          "Bạn chưa thể nhắn tin cho người này",
-        );
+  const chatBasePath = getChatBasePath();
+
+  const handleSelectPeer = useCallback(
+    (peerId: number) => {
+      if (isMobile) {
+        navigate(`${chatBasePath}/${peerId}`);
+      } else {
+        navigate(`${chatBasePath}/${peerId}`, { replace: true });
       }
-    }
-  };
+    },
+    [isMobile, navigate, chatBasePath],
+  );
 
-  const handleRetryMessage = async (msg: ChatMessage) => {
-    if (!selectedPeerId) return;
-    await sendMessage(selectedPeerId, msg.noiDung, msg.clientId ?? undefined);
-  };
+  const handleBackMobile = useCallback(() => {
+    navigate(chatBasePath);
+  }, [navigate, chatBasePath]);
+
+  const handleSelectFromPicker = useCallback(
+    (contact: ChatContact) => {
+      setDraftContacts((prev) => ({
+        ...prev,
+        [contact.nguoiDungId]: {
+          ...contact,
+          lastMessage: contact.lastMessage ?? null,
+          lastMessageTime: contact.lastMessageTime ?? null,
+          unreadCount: contact.unreadCount ?? 0,
+        },
+      }));
+      handleSelectPeer(contact.nguoiDungId);
+    },
+    [handleSelectPeer],
+  );
+
+  const handleSendMessage = useCallback(
+    async (text: string) => {
+      if (!selectedPeerId) return;
+      try {
+        await sendMessage(selectedPeerId, text);
+      } catch (err: unknown) {
+        const status = (err as { response?: { status?: number } })?.response
+          ?.status;
+        if (status === 403) {
+          markPeerReadOnlyOnError(
+            selectedPeerId,
+            "Bạn chưa thể nhắn tin cho người này",
+          );
+        }
+      }
+    },
+    [selectedPeerId, sendMessage, markPeerReadOnlyOnError],
+  );
+
+  const handleRetryMessage = useCallback(
+    async (msg: ChatMessage) => {
+      if (!selectedPeerId) return;
+      await sendMessage(selectedPeerId, msg.noiDung, msg.clientId ?? undefined);
+    },
+    [selectedPeerId, sendMessage],
+  );
 
   if (!isChatAllowed) {
     return (
